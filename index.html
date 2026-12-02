@@ -1,0 +1,791 @@
+body {<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Legend of Zelda: Breath of the Wild - Guía Maestra de Hyrule</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tone.js para efectos de sonido interactivos (sin URLs externas) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- Google Fonts: Cinzel (estilo épico Zelda) e Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome para iconos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* Variables de tema Breath of the Wild */
+        :root {
+            --sheikah-blue: #00e5ff;
+            --sheikah-glow: rgba(0, 229, 255, 0.6);
+            --triforce-gold: #d4af37;
+            --hyrule-green: #2e7d32;
+            --dark-slate: #0b1116;
+            --card-bg: rgba(16, 26, 36, 0.88);
+        }
+            font-family: 'Inter', sans-serif;
+            background-color: var(--dark-slate);
+            color: #f0f4f8;
+            overflow-x: hidden;
+            cursor: none; /* Ocultamos el cursor por defecto para usar el cursor Sheikah */
+        }
+
+        h1, h2, h3, .font-zelda {
+            font-family: 'Cinzel', serif;
+        }
+
+        /* Cursor personalizado temático de Zelda */
+        #zelda-cursor {
+            position: fixed;
+            width: 28px;
+            height: 28px;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+            transition: transform 0.08s ease-out;
+            filter: drop-shadow(0 0 8px var(--sheikah-blue));
+        }
+
+        #zelda-cursor.clicking {
+            transform: translate(-50%, -50%) scale(0.8) rotate(-15deg);
+            filter: drop-shadow(0 0 14px var(--triforce-gold));
+        }
+
+        /* Asegurar que en dispositivos táctiles no estorbe el cursor */
+        @media (hover: none) and (pointer: coarse) {
+            body { cursor: auto; }
+            #zelda-cursor { display: none; }
+        }
+
+        /* Fondo animado sutil estilo Piedra Sheikah */
+        .sheikah-bg {
+            background: radial-gradient(circle at 20% 20%, rgba(0, 229, 255, 0.08) 0%, transparent 45%),
+                        radial-gradient(circle at 80% 80%, rgba(212, 175, 55, 0.08) 0%, transparent 45%),
+                        linear-gradient(135deg, #070b0f 0%, #0f1923 50%, #091219 100%);
+        }
+
+        /* Botones interactivos Sheikah */
+        .btn-sheikah {
+            position: relative;
+            background: linear-gradient(135deg, rgba(0, 229, 255, 0.15), rgba(16, 26, 36, 0.9));
+            border: 1px solid var(--sheikah-blue);
+            box-shadow: 0 0 12px rgba(0, 229, 255, 0.25);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow: hidden;
+        }
+
+        .btn-sheikah:hover {
+            box-shadow: 0 0 22px var(--sheikah-glow);
+            transform: translateY(-2px);
+            background: linear-gradient(135deg, rgba(0, 229, 255, 0.3), rgba(16, 26, 36, 0.95));
+        }
+
+        .btn-gold {
+            background: linear-gradient(135deg, rgba(212, 175, 55, 0.2), rgba(25, 20, 10, 0.9));
+            border: 1px solid var(--triforce-gold);
+            box-shadow: 0 0 12px rgba(212, 175, 55, 0.25);
+            transition: all 0.3s ease;
+        }
+
+        .btn-gold:hover {
+            box-shadow: 0 0 22px rgba(212, 175, 55, 0.6);
+            transform: translateY(-2px);
+        }
+
+        /* Tarjetas con animación de entrada */
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(18px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .animate-enter {
+            animation: fadeSlideUp 0.45s ease-out forwards;
+        }
+
+        /* Efecto Flip / Brillo para tarjetas de personajes */
+        .character-card {
+            transition: transform 0.35s ease, box-shadow 0.35s ease;
+        }
+        .character-card:hover {
+            transform: translateY(-6px) scale(1.02);
+            box-shadow: 0 12px 28px rgba(0, 229, 255, 0.25);
+        }
+
+        /* Marcadores del mapa interactivo */
+        .map-pin {
+            position: absolute;
+            transform: translate(-50%, -50%);
+            transition: transform 0.2s ease;
+            cursor: pointer;
+        }
+        .map-pin:hover {
+            transform: translate(-50%, -50%) scale(1.35);
+            z-index: 20;
+        }
+
+        /* Scrollbar personalizado */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #070b0f; }
+        ::-webkit-scrollbar-thumb { background: #1e3a4c; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--sheikah-blue); }
+    </style>
+</head>
+<body class="sheikah-bg min-h-screen flex flex-col">
+
+    <!-- Cursor Personalizado SVG (Espada / Puntero Sheikah) -->
+    <div id="zelda-cursor">
+        <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M4 4L14 26L17 17L26 14L4 4Z" fill="#00e5ff" stroke="#d4af37" stroke-width="2" stroke-linejoin="round"/>
+            <circle cx="17" cy="17" r="2.5" fill="#ffffff"/>
+        </svg>
+    </div>
+
+    <!-- Barra de Navegación Superior Interactiva (Menú Sheikah) -->
+    <header class="sticky top-0 z-50 bg-[#070b0f]/90 backdrop-blur-md border-b border-[#00e5ff]/30 shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Logo / Botón Inicio -->
+            <button onclick="navigateTo('home')" class="flex items-center gap-3 group text-left">
+                <div class="w-10 h-10 rounded-full border-2 border-[#d4af37] flex items-center justify-center bg-[#00e5ff]/10 group-hover:bg-[#00e5ff]/30 transition">
+                    <i class="fa-solid fa-eye text-[#00e5ff] text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold text-[#d4af37] tracking-wider leading-tight">BREATH OF THE WILD</h1>
+                    <p class="text-[11px] text-[#00e5ff] tracking-widest uppercase">Piedra Sheikah • Guía Maestra</p>
+                </div>
+            </button>
+
+            <!-- Menú Principal (5 Páginas Secundarias) -->
+            <nav class="hidden lg:flex items-center gap-2">
+                <button onclick="navigateTo('mapa', 'santuarios')" class="nav-btn px-3 py-2 rounded-lg text-sm font-semibold text-gray-200 hover:text-[#00e5ff] hover:bg-[#00e5ff]/10 transition flex items-center gap-2">
+                    <i class="fa-solid fa-map-location-dot text-[#00e5ff]"></i> Mapa
+                </button>
+                <button onclick="navigateTo('enciclopedia', 'flora')" class="nav-btn px-3 py-2 rounded-lg text-sm font-semibold text-gray-200 hover:text-[#4ade80] hover:bg-[#4ade80]/10 transition flex items-center gap-2">
+                    <i class="fa-solid fa-book-open text-[#4ade80]"></i> Enciclopedia
+                </button>
+                <button onclick="navigateTo('personajes', 'campeones')" class="nav-btn px-3 py-2 rounded-lg text-sm font-semibold text-gray-200 hover:text-[#d4af37] hover:bg-[#d4af37]/10 transition flex items-center gap-2">
+                    <i class="fa-solid fa-users text-[#d4af37]"></i> Personajes
+                </button>
+                <button onclick="navigateTo('secrets', 'clasicos')" class="nav-btn px-3 py-2 rounded-lg text-sm font-semibold text-gray-200 hover:text-[#c084fc] hover:bg-[#c084fc]/10 transition flex items-center gap-2">
+                    <i class="fa-solid fa-wand-magic-sparkles text-[#c084fc]"></i> Easter Eggs
+                </button>
+                <button onclick="navigateTo('minijuego', 'tiro')" class="nav-btn px-3 py-2 rounded-lg text-sm font-semibold text-gray-200 hover:text-[#fb7185] hover:bg-[#fb7185]/10 transition flex items-center gap-2">
+                    <i class="fa-solid fa-gamepad text-[#fb7185]"></i> Minijuegos
+                </button>
+            </nav>
+
+            <!-- Botón Menú Móvil -->
+            <button onclick="toggleMobileMenu()" class="lg:hidden btn-sheikah px-3 py-2 rounded-lg text-[#00e5ff]">
+                <i class="fa-solid fa-bars text-xl"></i>
+            </button>
+        </div>
+
+        <!-- Menú Desplegable Móvil -->
+        <div id="mobile-menu" class="hidden lg:hidden bg-[#0b131b] border-t border-[#00e5ff]/20 px-4 py-3 space-y-2">
+            <button onclick="navigateTo('mapa', 'santuarios'); toggleMobileMenu()" class="w-full text-left px-3 py-2 rounded-lg text-gray-200 hover:bg-[#00e5ff]/20 flex items-center gap-2"><i class="fa-solid fa-map-location-dot text-[#00e5ff]"></i> Mapa de Hyrule</button>
+            <button onclick="navigateTo('enciclopedia', 'flora'); toggleMobileMenu()" class="w-full text-left px-3 py-2 rounded-lg text-gray-200 hover:bg-[#4ade80]/20 flex items-center gap-2"><i class="fa-solid fa-book-open text-[#4ade80]"></i> Enciclopedia</button>
+            <button onclick="navigateTo('personajes', 'campeones'); toggleMobileMenu()" class="w-full text-left px-3 py-2 rounded-lg text-gray-200 hover:bg-[#d4af37]/20 flex items-center gap-2"><i class="fa-solid fa-users text-[#d4af37]"></i> Personajes</button>
+            <button onclick="navigateTo('secrets', 'clasicos'); toggleMobileMenu()" class="w-full text-left px-3 py-2 rounded-lg text-gray-200 hover:bg-[#c084fc]/20 flex items-center gap-2"><i class="fa-solid fa-wand-magic-sparkles text-[#c084fc]"></i> Easter Eggs</button>
+            <button onclick="navigateTo('minijuego', 'tiro'); toggleMobileMenu()" class="w-full text-left px-3 py-2 rounded-lg text-gray-200 hover:bg-[#fb7185]/20 flex items-center gap-2"><i class="fa-solid fa-gamepad text-[#fb7185]"></i> Minijuegos</button>
+        </div>
+    </header>
+
+    <!-- Contenedor Principal Dinámico -->
+    <main id="app-content" class="flex-grow max-w-7xl w-full mx-auto px-4 py-6 sm:py-8">
+        <!-- El contenido se inyecta dinámicamente aquí -->
+    </main>
+
+    <!-- Modal Reutilizable (para detalles de personajes, mensajes, etc. - Reemplaza a alert()) -->
+    <div id="custom-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="bg-[#0f1923] border-2 border-[#00e5ff] rounded-2xl max-w-lg w-full p-6 shadow-[0_0_30px_rgba(0,229,255,0.4)] relative animate-enter">
+            <button onclick="closeModal()" class="absolute top-4 right-4 text-gray-400 hover:text-[#00e5ff] text-xl">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div id="modal-body"></div>
+        </div>
+    </div>
+
+    <!-- Pie de página con Enlaces Oficiales Externos -->
+    <footer class="bg-[#070b0f] border-t border-[#d4af37]/30 py-6 mt-12">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col md:flex-row items-center justify-between gap-4 text-sm text-gray-400">
+            <div class="flex items-center gap-2">
+                <i class="fa-solid fa-shield-halved text-[#d4af37]"></i>
+                <span>Guía Interactiva de <strong class="text-[#d4af37]">The Legend of Zelda: Breath of the Wild</strong></span>
+            </div>
+            <div class="flex flex-wrap items-center gap-4">
+                <a href="https://www.nintendo.com/es-mx/store/products/the-legend-of-zelda-breath-of-the-wild-switch/" target="_blank" rel="noopener noreferrer" class="text-[#00e5ff] hover:underline flex items-center gap-1">
+                    <i class="fa-solid fa-cart-shopping"></i> Comprar en Nintendo eShop
+                </a>
+                <a href="https://zelda.fandom.com/es/wiki/The_Legend_of_Zelda:_Breath_of_the_Wild" target="_blank" rel="noopener noreferrer" class="text-[#d4af37] hover:underline flex items-center gap-1">
+                    <i class="fa-solid fa-globe"></i> Zelda Wiki Oficial
+                </a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Lógica de la Aplicación -->
+    <script>
+        // ==========================================
+        // 1. CURSOR PERSONALIZADO Y SONIDOS SHEIKAH
+        // ==========================================
+        const cursor = document.getElementById('zelda-cursor');
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+        });
+        document.addEventListener('mousedown', () => cursor.classList.add('clicking'));
+        document.addEventListener('mouseup', () => cursor.classList.remove('clicking'));
+
+        // Sintetizador ligero con Tone.js para efectos de sonido al hacer clic
+        let synth = null;
+        function playSheikahSound(freq = 880, duration = "16n") {
+            try {
+                if (typeof Tone !== 'undefined') {
+                    if (Tone.context.state !== 'running') Tone.start();
+                    if (!synth) {
+                        synth = new Tone.Synth({
+                            oscillator: { type: "sine" },
+                            envelope: { attack: 0.01, decay: 0.1, sustain: 0, release: 0.1 }
+                        }).toDestination();
+                        synth.volume.value = -14;
+                    }
+                    synth.triggerAttackRelease(freq, duration);
+                }
+            } catch (e) { /* Silencioso si el navegador bloquea audio */ }
+        }
+
+        function toggleMobileMenu() {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        }
+
+        // ==========================================
+        // 2. BASE DE DATOS DE CONTENIDO (BOTW)
+        // ==========================================
+        const FALLBACK_IMG = (text, bg = "0f1923", color = "00e5ff") =>
+            `https://placehold.co/600x400/${bg}/${color}?text=${encodeURIComponent(text)}`;
+
+        const mapLocations = [
+            { id: 1, type: 'santuarios', name: 'Santuario de Oman Au (Bomba Remota)', x: 42, y: 65, desc: 'Ubicado en la Meseta de los Albores. Aquí obtienes el módulo de Bombas Remotas.' },
+            { id: 2, type: 'santuarios', name: 'Santuario de Ja Baij (Paralizador)', x: 48, y: 68, desc: 'Al este de la Meseta. Otorga el módulo Paralizador.' },
+            { id: 3, type: 'santuarios', name: 'Santuario de Keh Namut (Témpano)', x: 38, y: 70, desc: 'En la zona fría de la Meseta. Otorga el módulo Témpano.' },
+            { id: 4, type: 'santuarios', name: 'Torre de la Meseta', x: 44, y: 66, desc: 'Primera torre Sheikah que activa el mapa de la región.' },
+            { id: 5, type: 'kologs', name: 'Bosque Kolog (Gran Árbol Deku)', x: 52, y: 28, desc: 'Hogar de los Kologs y Obab. Aquí descansa la Espada Maestra.' },
+            { id: 6, type: 'kologs', name: 'Capullo Kolog del Templo del Tiempo', x: 43, y: 64, desc: 'Sube a lo más alto de la aguja del Templo del Tiempo para encontrarlo.' },
+            { id: 7, type: 'kologs', name: 'Misión: El Cataclismo de Hyrule', x: 49, y: 42, desc: 'Misión principal en el Castillo de Hyrule para derrotar a Ganon.' },
+            { id: 8, type: 'armas', name: 'Espada Maestra', x: 52, y: 26, desc: 'Requiere 13 corazones para extraerla del pedestal en el Bosque Kolog.' },
+            { id: 9, type: 'armas', name: 'Escudo Hyliano', x: 47, y: 40, desc: 'Oculto en los calabozos del Castillo de Hyrule tras derrotar a un Stalnox.' },
+            { id: 10, type: 'armas', name: 'Armadura Zora', x: 76, y: 48, desc: 'Regalo del Rey Dorphan en la Región de los Zora. Permite nadar cascadas.' }
+        ];
+
+        const charactersData = [
+            {
+                id: 'link', name: 'Link', role: 'El Héroe de Hyrule', color: '#00e5ff',
+                img: FALLBACK_IMG('Link - Heroe de Hyrule', '0b192c', '00e5ff'),
+                short: 'Caballero elegido por la Espada Maestra.',
+                story: 'Tras caer gravemente herido protegiendo a la Princesa Zelda durante el Gran Cataclismo, Link durmió durante 100 años en el Santuario de la Vida. Despierta sin recuerdos, guiado por la Piedra Sheikah para liberar a las cuatro Bestias Divinas y derrotar a Ganon.'
+            },
+            {
+                id: 'zelda', name: 'Princesa Zelda', role: 'Portadora de la Trifuerza', color: '#d4af37',
+                img: FALLBACK_IMG('Princesa Zelda', '261f0d', 'd4af37'),
+                short: 'Erudita Sheikah y última esperanza de Hyrule.',
+                story: 'Zelda pasó su juventud investigando la tecnología ancestral Sheikah mientras luchaba por despertar su poder sagrado. Cuando Ganon atacó, su poder finalmente despertó, permitiéndole contener al Cataclismo dentro del Castillo de Hyrule durante un siglo.'
+            },
+            {
+                id: 'mipha', name: 'Mipha', role: 'Campeona Zora (Vah Ruta)', color: '#38bdf8',
+                img: FALLBACK_IMG('Mipha - Campeona Zora', '0c2438', '38bdf8'),
+                short: 'Princesa Zora con el don de la curación.',
+                story: 'Amiga de la infancia de Link, Mipha pilotó la Bestia Divina Vah Ruta. Aunque cayó ante la Ira del Agua de Ganon, su espíritu otorga a Link la Plegaria de Mipha para revivirlo.'
+            },
+            {
+                id: 'daruk', name: 'Daruk', role: 'Campeón Goron (Vah Rudania)', color: '#fb923c',
+                img: FALLBACK_IMG('Daruk - Campeon Goron', '2e1508', 'fb923c'),
+                short: 'Guerrero Goron protector y valiente.',
+                story: 'Líder de los Goron y piloto de Vah Rudania en la Montaña de la Muerte. Su poder, el Escudo de Daruk, crea una barrera impenetrable alrededor de Link.'
+            },
+            {
+                id: 'revali', name: 'Revali', role: 'Campeón Orni (Vah Medoh)', color: '#4ade80',
+                img: FALLBACK_IMG('Revali - Campeon Orni', '0d291a', '4ade80'),
+                short: 'El mejor arquero de los Orni.',
+                story: 'Orgulloso pero sumamente talentoso, Revali creó su propia técnica de corriente ascendente: la Furia de Revali, que permite a Link elevarse por los cielos.'
+            },
+            {
+                id: 'urbosa', name: 'Urbosa', role: 'Campeona Gerudo (Vah Naboris)', color: '#facc15',
+                img: FALLBACK_IMG('Urbosa - Campeona Gerudo', '2b2308', 'facc15'),
+                short: 'Matriarca Gerudo y amiga cercana de Zelda.',
+                story: 'Guerrera formidable del Desierto de Gerudo. Controlaba a Vah Naboris y su poder, la Ira de Urbosa, desata rayos devastadores sobre los enemigos.'
+            }
+        ];
+
+        // ==========================================
+        // 3. SISTEMA DE NAVEGACIÓN (1 Principal + 5 Secundarias x 3 Subpáginas)
+        // ==========================================
+        let currentSection = 'home';
+        let currentSub = '';
+        let gameInterval = null;
+
+        function navigateTo(section, sub = '') {
+            playSheikahSound(660, "16n");
+            if (gameInterval) { clearInterval(gameInterval); gameInterval = null; }
+            currentSection = section;
+            currentSub = sub;
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            render();
+        }
+
+        function backButtonHTML() {
+            return `
+                <button onclick="navigateTo('home')" class="btn-sheikah px-4 py-2 rounded-full text-sm font-semibold text-[#00e5ff] flex items-center gap-2 mb-6">
+                    <i class="fa-solid fa-arrow-left"></i> Regresar al Menú Principal
+                </button>
+            `;
+        }
+
+        function render() {
+            const container = document.getElementById('app-content');
+
+            // PÁGINA PRINCIPAL
+            if (currentSection === 'home') {
+                container.innerHTML = `
+                    <div class="animate-enter space-y-10">
+                        <!-- Hero Banner -->
+                        <section class="relative rounded-3xl overflow-hidden border border-[#00e5ff]/40 shadow-[0_0_40px_rgba(0,229,255,0.15)] bg-[#0b131b]">
+                            <div class="grid md:grid-cols-2 items-center">
+                                <div class="p-8 sm:p-12 space-y-5">
+                                    <span class="inline-block px-3 py-1 rounded-full bg-[#00e5ff]/15 border border-[#00e5ff]/40 text-[#00e5ff] text-xs font-bold tracking-widest uppercase">
+                                        Guía Interactiva Completa
+                                    </span>
+                                    <h2 class="text-3xl sm:text-5xl font-black text-white leading-tight">
+                                        Explora el Reino de <span class="text-[#d4af37]">Hyrule</span>
+                                    </h2>
+                                    <p class="text-gray-300 text-base sm:text-lg leading-relaxed">
+                                        Descubre todos los santuarios, semillas Kolog, recetas de elixires, la historia de los Campeones, Easter Eggs ocultos y pon a prueba tu puntería en nuestro minijuego Sheikah.
+                                    </p>
+                                    <div class="flex flex-wrap gap-3 pt-2">
+                                        <button onclick="navigateTo('mapa', 'santuarios')" class="btn-sheikah px-6 py-3 rounded-xl font-bold text-[#00e5ff] flex items-center gap-2">
+                                            <i class="fa-solid fa-compass"></i> Abrir Mapa Sheikah
+                                        </button>
+                                        <a href="https://www.zelda.com/breath-of-the-wild/" target="_blank" rel="noopener noreferrer" class="btn-gold px-6 py-3 rounded-xl font-bold text-[#d4af37] flex items-center gap-2">
+                                            <i class="fa-solid fa-external-link-alt"></i> Sitio Oficial
+                                        </a>
+                                    </div>
+                                </div>
+                                <div class="h-64 md:h-full min-h-[300px] relative">
+                                    <img src="${FALLBACK_IMG('Zelda: Breath of the Wild - Hyrule', '0b192c', 'd4af37')}" alt="Hyrule" class="w-full h-full object-cover">
+                                    <div class="absolute inset-0 bg-gradient-to-t md:bg-gradient-to-l from-transparent to-[#0b131b]"></div>
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- Tarjetas de las 5 Páginas Secundarias -->
+                        <section>
+                            <h3 class="text-2xl font-bold text-[#d4af37] mb-6 flex items-center gap-3">
+                                <i class="fa-solid fa-gem text-[#00e5ff]"></i> Módulos de la Piedra Sheikah
+                            </h3>
+                            <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                                ${createHomeCard('mapa', 'santuarios', 'Mapa de Hyrule', 'Santuarios, Kologs, Misiones y Armas Legendarias.', 'fa-map-location-dot', '#00e5ff')}
+                                ${createHomeCard('enciclopedia', 'flora', 'Enciclopedia', 'Flora, Fauna, Insectos y Elixires de Hyrule.', 'fa-book-open', '#4ade80')}
+                                ${createHomeCard('personajes', 'campeones', 'Personajes e Historia', 'Campeones, Aliados y Antagonistas con biografías interactivas.', 'fa-users', '#d4af37')}
+                                ${createHomeCard('secrets', 'clasicos', 'Easter Eggs', 'Referencias clásicas, secretos ocultos y curiosidades.', 'fa-wand-magic-sparkles', '#c084fc')}
+                                ${createHomeCard('minijuego', 'tiro', 'Zona Interactiva', 'Minijuego de Tiro Sheikah, Simulador de Cocina y Quiz.', 'fa-gamepad', '#fb7185')}
+                            </div>
+                        </section>
+                    </div>
+                `;
+                return;
+            }
+
+            // 1. PÁGINA SECUNDARIA: MAPA DE HYRULE (3 Subpáginas)
+            if (currentSection === 'mapa') {
+                const filterType = currentSub || 'santuarios';
+                const filteredPins = mapLocations.filter(loc => loc.type === filterType);
+
+                container.innerHTML = `
+                    <div class="animate-enter">
+                        ${backButtonHTML()}
+                        <h2 class="text-3xl font-bold text-[#00e5ff] mb-2">Mapa Interactivo de Hyrule</h2>
+                        <p class="text-gray-400 mb-6">Selecciona una categoría para ver las ubicaciones clave en el mapa.</p>
+
+                        <!-- Submenú (3 Subpáginas) -->
+                        <div class="flex flex-wrap gap-3 mb-6">
+                            <button onclick="navigateTo('mapa', 'santuarios')" class="px-4 py-2 rounded-xl font-semibold transition ${filterType==='santuarios' ? 'bg-[#00e5ff] text-black' : 'bg-[#101a24] text-gray-300 border border-[#00e5ff]/30'}">
+                                <i class="fa-solid fa-torii-gate mr-1"></i> Santuarios y Torres
+                            </button>
+                            <button onclick="navigateTo('mapa', 'kologs')" class="px-4 py-2 rounded-xl font-semibold transition ${filterType==='kologs' ? 'bg-[#4ade80] text-black' : 'bg-[#101a24] text-gray-300 border border-[#4ade80]/30'}">
+                                <i class="fa-solid fa-leaf mr-1"></i> Capullos Kolog y Misiones
+                            </button>
+                            <button onclick="navigateTo('mapa', 'armas')" class="px-4 py-2 rounded-xl font-semibold transition ${filterType==='armas' ? 'bg-[#d4af37] text-black' : 'bg-[#101a24] text-gray-300 border border-[#d4af37]/30'}">
+                                <i class="fa-solid fa-shield-halved mr-1"></i> Armas y Armaduras
+                            </button>
+                        </div>
+
+                        <div class="grid lg:grid-cols-3 gap-6">
+                            <!-- Mapa Visual -->
+                            <div class="lg:col-span-2 relative rounded-2xl overflow-hidden border-2 border-[#00e5ff]/40 bg-[#0b131b] min-h-[380px]">
+                                <img src="${FALLBACK_IMG('Mapa de Hyrule - Haz clic en los marcadores', '0d1b2a', '00e5ff')}" alt="Mapa de Hyrule" class="w-full h-full object-cover opacity-80">
+                                ${filteredPins.map(pin => `
+                                    <button onclick="showLocationModal('${pin.name}', '${pin.desc}')" style="left: ${pin.x}%; top: ${pin.y}%;" class="map-pin w-8 h-8 rounded-full bg-[#070b0f] border-2 border-[#00e5ff] text-[#00e5ff] flex items-center justify-center shadow-[0_0_15px_#00e5ff]">
+                                        <i class="fa-solid fa-location-dot text-sm"></i>
+                                    </button>
+                                `).join('')}
+                            </div>
+
+                            <!-- Lista de Ubicaciones -->
+                            <div class="bg-[#101a24] border border-[#00e5ff]/20 rounded-2xl p-5 space-y-4">
+                                <h3 class="text-xl font-bold text-[#d4af37]">Ubicaciones (${filteredPins.length})</h3>
+                                <div class="space-y-3">
+                                    ${filteredPins.map(pin => `
+                                        <div onclick="showLocationModal('${pin.name}', '${pin.desc}')" class="p-3 rounded-xl bg-[#070b0f] border border-gray-800 hover:border-[#00e5ff] cursor-pointer transition">
+                                            <h4 class="font-bold text-[#00e5ff] text-sm">${pin.name}</h4>
+                                            <p class="text-xs text-gray-400 mt-1">${pin.desc}</p>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            // 2. PÁGINA SECUNDARIA: ENCICLOPEDIA (3 Subpáginas: Flora, Fauna, Insectos/Elixires)
+            if (currentSection === 'enciclopedia') {
+                const sub = currentSub || 'flora';
+                const items = {
+                    flora: [
+                        { name: 'Rábano Vivaz', effect: 'Recupera todos los corazones + corazones amarillos extra.', img: FALLBACK_IMG('Rabano Vivaz', '14291c', '4ade80') },
+                        { name: 'Seta Vigorosa', effect: 'Restaura la resistencia (estamina) al cocinarla.', img: FALLBACK_IMG('Seta Vigorosa', '14291c', 'facc15') },
+                        { name: 'Hierba de Hyrule', effect: 'Ingrediente básico que recupera salud.', img: FALLBACK_IMG('Hierba de Hyrule', '14291c', '4ade80') }
+                    ],
+                    fauna: [
+                        { name: 'Caballo Blanco Real', effect: 'Montura veloz con 5 estrellas de resistencia. Cerca de la Colina de Safula.', img: FALLBACK_IMG('Caballo Blanco', '1e293b', 'f8fafc') },
+                        { name: 'Dragón Farosh', effect: 'Espíritu eléctrico. Sus escamas sirven para mejorar armaduras y cocinar.', img: FALLBACK_IMG('Dragon Farosh', '0f291e', '4ade80') },
+                        { name: 'Zorro de las Nieves', effect: 'Habita en Hebra y Gerudo; proporciona carne de primera.', img: FALLBACK_IMG('Zorro Nieves', '1e293b', '38bdf8') }
+                    ],
+                    insectos: [
+                        { name: 'Escarabajo Vigoroso', effect: 'Útil para crear Elixires Vigorizantes (recuperan resistencia).', img: FALLBACK_IMG('Escarabajo Vigoroso', '2b2110', 'facc15') },
+                        { name: 'Mariposa Ignífuga', effect: 'Esencial para Elixires Ignífugos en la Montaña de la Muerte.', img: FALLBACK_IMG('Mariposa Ignifuga', '2e1010', 'fb7185') },
+                        { name: 'Rana Escurridiza', effect: 'Aumenta la velocidad de movimiento al combinarse con partes de monstruo.', img: FALLBACK_IMG('Rana Escurridiza', '0f2922', '00e5ff') }
+                    ]
+                }[sub];
+
+                container.innerHTML = `
+                    <div class="animate-enter">
+                        ${backButtonHTML()}
+                        <h2 class="text-3xl font-bold text-[#4ade80] mb-2">Enciclopedia de Hyrule</h2>
+                        <p class="text-gray-400 mb-6">Consulta la flora, fauna e insectos útiles para tus aventuras y elixires.</p>
+
+                        <div class="flex flex-wrap gap-3 mb-6">
+                            <button onclick="navigateTo('enciclopedia', 'flora')" class="px-4 py-2 rounded-xl font-semibold ${sub==='flora' ? 'bg-[#4ade80] text-black' : 'bg-[#101a24] text-gray-300 border border-[#4ade80]/30'}">🌿 Flora</button>
+                            <button onclick="navigateTo('enciclopedia', 'fauna')" class="px-4 py-2 rounded-xl font-semibold ${sub==='fauna' ? 'bg-[#38bdf8] text-black' : 'bg-[#101a24] text-gray-300 border border-[#38bdf8]/30'}">🦌 Fauna</button>
+                            <button onclick="navigateTo('enciclopedia', 'insectos')" class="px-4 py-2 rounded-xl font-semibold ${sub==='insectos' ? 'bg-[#facc15] text-black' : 'bg-[#101a24] text-gray-300 border border-[#facc15]/30'}">🦋 Insectos y Elixires</button>
+                        </div>
+
+                        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                            ${items.map(item => `
+                                <div class="bg-[#101a24] border border-gray-800 rounded-2xl overflow-hidden hover:border-[#4ade80] transition">
+                                    <img src="${item.img}" alt="${item.name}" class="w-full h-44 object-cover">
+                                    <div class="p-5">
+                                        <h3 class="text-xl font-bold text-white mb-2">${item.name}</h3>
+                                        <p class="text-sm text-gray-300">${item.effect}</p>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            // 3. PÁGINA SECUNDARIA: PERSONAJES E HISTORIA INTERACTIVA (3 Subpáginas)
+            if (currentSection === 'personajes') {
+                const sub = currentSub || 'campeones';
+                let list = charactersData;
+                if (sub === 'aliados') {
+                    list = [
+                        { id: 'impa', name: 'Impa', role: 'Líder Sheikah', color: '#00e5ff', img: FALLBACK_IMG('Impa - Kakariko', '101a24', '00e5ff'), short: 'Sabia de la Aldea Kakariko.', story: 'Guía a Link en su misión de recuperar sus recuerdos y liberar a las Bestias Divinas.' },
+                        { id: 'prunia', name: 'Prunia', role: 'Directora del Laboratorio', color: '#fb7185', img: FALLBACK_IMG('Prunia - Hatelia', '2b1019', 'fb7185'), short: 'Científica Sheikah.', story: 'Mejora tu Piedra Sheikah en el Laboratorio de Hatelia. ¡Un experimento la rejuveneció!' },
+                        { id: 'rhoam', name: 'Rey Rhoam', role: 'Último Rey de Hyrule', color: '#d4af37', img: FALLBACK_IMG('Rey Rhoam', '261f0d', 'd4af37'), short: 'El misterioso anciano de la Meseta.', story: 'Guia a Link al inicio del juego antes de revelar su verdadera identidad como espíritu.' }
+                    ];
+                } else if (sub === 'antagonistas') {
+                    list = [
+                        { id: 'ganon', name: 'Ganon el Cataclismo', role: 'Azote de Hyrule', color: '#ef4444', img: FALLBACK_IMG('Ganon el Cataclismo', '2e0b0b', 'ef4444'), short: 'La encarnación del mal.', story: 'Corrompió a los Guardianes y a las Bestias Divinas hace 100 años.' },
+                        { id: 'kogg', name: 'Maestro Kogg', role: 'Líder del Clan Yiga', color: '#f97316', img: FALLBACK_IMG('Maestro Kogg', '2e1608', 'f97316'), short: 'Obsesionado con los plátanos recios.', story: 'Comanda a los asesinos Yiga que persiguen a Link por todo Hyrule.' },
+                        { id: 'iras', name: 'Las 4 Iras de Ganon', role: 'Jefes de las Bestias Divinas', color: '#c084fc', img: FALLBACK_IMG('Iras de Ganon', '1f0e2e', 'c084fc'), short: 'Agua, Fuego, Viento y Rayo.', story: 'Espectros creados por Ganon que derrotaron a los Campeones originales.' }
+                    ];
+                }
+
+                container.innerHTML = `
+                    <div class="animate-enter">
+                        ${backButtonHTML()}
+                        <h2 class="text-3xl font-bold text-[#d4af37] mb-2">Personajes e Historia Interactiva</h2>
+                        <p class="text-gray-400 mb-6">Haz clic en cualquier personaje para abrir su historia completa.</p>
+
+                        <div class="flex flex-wrap gap-3 mb-6">
+                            <button onclick="navigateTo('personajes', 'campeones')" class="px-4 py-2 rounded-xl font-semibold ${sub==='campeones' ? 'bg-[#d4af37] text-black' : 'bg-[#101a24] text-gray-300 border border-[#d4af37]/30'}">⚔️ Campeones</button>
+                            <button onclick="navigateTo('personajes', 'aliados')" class="px-4 py-2 rounded-xl font-semibold ${sub==='aliados' ? 'bg-[#00e5ff] text-black' : 'bg-[#101a24] text-gray-300 border border-[#00e5ff]/30'}">🛡️ Aliados</button>
+                            <button onclick="navigateTo('personajes', 'antagonistas')" class="px-4 py-2 rounded-xl font-semibold ${sub==='antagonistas' ? 'bg-[#ef4444] text-white' : 'bg-[#101a24] text-gray-300 border border-[#ef4444]/30'}">💀 Antagonistas</button>
+                        </div>
+
+                        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                            ${list.map(char => `
+                                <div onclick="openCharacterModal('${char.name}', '${char.role}', '${char.story.replace(/'/g, "\\'")}', '${char.img}', '${char.color}')" class="character-card bg-[#101a24] border border-gray-800 rounded-2xl overflow-hidden cursor-pointer">
+                                    <img src="${char.img}" alt="${char.name}" class="w-full h-48 object-cover">
+                                    <div class="p-5">
+                                        <span class="text-xs font-bold uppercase tracking-wider" style="color: ${char.color}">${char.role}</span>
+                                        <h3 class="text-xl font-bold text-white mt-1">${char.name}</h3>
+                                        <p class="text-sm text-gray-400 mt-2">${char.short}</p>
+                                        <span class="inline-block mt-4 text-xs font-semibold text-[#00e5ff]">Ver historia completa →</span>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            // 4. PÁGINA SECUNDARIA: EASTER EGGS Y SECRETOS (3 Subpáginas)
+            if (currentSection === 'secrets') {
+                const sub = currentSub || 'clasicos';
+                const secrets = {
+                    clasicos: [
+                        { title: 'El Templo del Tiempo', desc: 'Las ruinas en la Meseta de los Albores son exactamente iguales a las de Ocarina of Time, incluyendo la música ralentizada.' },
+                        { title: 'Rancho Lon Lon', desc: 'Al sur del Castillo de Hyrule puedes encontrar las ruinas del famoso rancho de Ocarina of Time.' }
+                    ],
+                    ocultos: [
+                        { title: 'El Señor de la Montaña (Satori)', desc: 'En el Monte Satoly aparece una criatura mística luminosa rodeada de Rupias, homenaje al fallecido presidente de Nintendo Satoru Iwata.' },
+                        { title: 'La Luna Carmesí', desc: 'Cocinar durante la Luna Carmesí (11:30 PM - 12:00 AM) garantiza un éxito crítico en tus platillos.' }
+                    ],
+                    curiosidades: [
+                        { title: 'Perros que buscan tesoros', desc: 'Si alimentas con 3 o 4 manzanas a los perros de las postas, te guiarán directamente hacia un cofre enterrado.' },
+                        { title: 'Escudo como trineo', desc: 'Puedes surfear sobre cualquier pendiente de nieve, hierba o arena usando tu escudo.' }
+                    ]
+                }[sub];
+
+                container.innerHTML = `
+                    <div class="animate-enter">
+                        ${backButtonHTML()}
+                        <h2 class="text-3xl font-bold text-[#c084fc] mb-2">Easter Eggs y Secretos de Hyrule</h2>
+                        <p class="text-gray-400 mb-6">Descubre los guiños ocultos y mecánicas secretas del juego.</p>
+
+                        <div class="flex flex-wrap gap-3 mb-6">
+                            <button onclick="navigateTo('secrets', 'clasicos')" class="px-4 py-2 rounded-xl font-semibold ${sub==='clasicos' ? 'bg-[#c084fc] text-black' : 'bg-[#101a24] text-gray-300 border border-[#c084fc]/30'}">🏛️ Referencias Clásicas</button>
+                            <button onclick="navigateTo('secrets', 'ocultos')" class="px-4 py-2 rounded-xl font-semibold ${sub==='ocultos' ? 'bg-[#00e5ff] text-black' : 'bg-[#101a24] text-gray-300 border border-[#00e5ff]/30'}">✨ Secretos del Mundo</button>
+                            <button onclick="navigateTo('secrets', 'curiosidades')" class="px-4 py-2 rounded-xl font-semibold ${sub==='curiosidades' ? 'bg-[#d4af37] text-black' : 'bg-[#101a24] text-gray-300 border border-[#d4af37]/30'}">🐶 Curiosidades</button>
+                        </div>
+
+                        <div class="grid md:grid-cols-2 gap-6">
+                            ${secrets.map(s => `
+                                <div class="bg-[#101a24] border border-[#c084fc]/30 rounded-2xl p-6">
+                                    <h3 class="text-xl font-bold text-[#c084fc] mb-2"><i class="fa-solid fa-star mr-2"></i>${s.title}</h3>
+                                    <p class="text-gray-300 leading-relaxed">${s.desc}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            // 5. PÁGINA SECUNDARIA: MINIJUEGOS Y ZONA INTERACTIVA (3 Subpáginas)
+            if (currentSection === 'minijuego') {
+                const sub = currentSub || 'tiro';
+                container.innerHTML = `
+                    <div class="animate-enter">
+                        ${backButtonHTML()}
+                        <h2 class="text-3xl font-bold text-[#fb7185] mb-2">Zona Interactiva de Hyrule</h2>
+                        <p class="text-gray-400 mb-6">Diviértete con el minijuego Sheikah, cocina elixires o prueba tu conocimiento.</p>
+
+                        <div class="flex flex-wrap gap-3 mb-6">
+                            <button onclick="navigateTo('minijuego', 'tiro')" class="px-4 py-2 rounded-xl font-semibold ${sub==='tiro' ? 'bg-[#fb7185] text-black' : 'bg-[#101a24] text-gray-300 border border-[#fb7185]/30'}">🎯 Tiro al Blanco Sheikah</button>
+                            <button onclick="navigateTo('minijuego', 'cocina')" class="px-4 py-2 rounded-xl font-semibold ${sub==='cocina' ? 'bg-[#4ade80] text-black' : 'bg-[#101a24] text-gray-300 border border-[#4ade80]/30'}">🍲 Simulador de Cocina</button>
+                            <button onclick="navigateTo('minijuego', 'quiz')" class="px-4 py-2 rounded-xl font-semibold ${sub==='quiz' ? 'bg-[#d4af37] text-black' : 'bg-[#101a24] text-gray-300 border border-[#d4af37]/30'}">❓ Quiz del Héroe</button>
+                        </div>
+
+                        <div id="minigame-area" class="bg-[#101a24] border border-[#00e5ff]/30 rounded-2xl p-6"></div>
+                    </div>
+                `;
+
+                if (sub === 'tiro') initTargetGame();
+                if (sub === 'cocina') initCookingSim();
+                if (sub === 'quiz') initQuiz();
+            }
+        }
+
+        function createHomeCard(section, sub, title, desc, icon, color) {
+            return `
+                <div onclick="navigateTo('${section}', '${sub}')" class="bg-[#101a24] border border-gray-800 hover:border-[${color}] rounded-2xl p-6 cursor-pointer transition transform hover:-translate-y-1 shadow-lg group">
+                    <div class="w-12 h-12 rounded-xl flex items-center justify-center mb-4" style="background: ${color}20; border: 1px solid ${color}50;">
+                        <i class="fa-solid ${icon} text-2xl" style="color: ${color}"></i>
+                    </div>
+                    <h4 class="text-xl font-bold text-white group-hover:text-[${color}] transition">${title}</h4>
+                    <p class="text-sm text-gray-400 mt-2">${desc}</p>
+                </div>
+            `;
+        }
+
+        // ==========================================
+        // 4. MODALES INTERACTIVOS
+        // ==========================================
+        function showLocationModal(title, desc) {
+            playSheikahSound(880, "16n");
+            document.getElementById('modal-body').innerHTML = `
+                <h3 class="text-2xl font-bold text-[#00e5ff] mb-3">${title}</h3>
+                <p class="text-gray-300 leading-relaxed mb-4">${desc}</p>
+                <button onclick="closeModal()" class="btn-sheikah px-5 py-2 rounded-xl text-[#00e5ff] font-bold">Cerrar</button>
+            `;
+            document.getElementById('custom-modal').classList.remove('hidden');
+            document.getElementById('custom-modal').classList.add('flex');
+        }
+
+        function openCharacterModal(name, role, story, img, color) {
+            playSheikahSound(784, "16n");
+            document.getElementById('modal-body').innerHTML = `
+                <img src="${img}" alt="${name}" class="w-full h-48 object-cover rounded-xl mb-4 border border-gray-700">
+                <span class="text-xs font-bold uppercase tracking-wider" style="color: ${color}">${role}</span>
+                <h3 class="text-2xl font-bold text-white mt-1 mb-3">${name}</h3>
+                <p class="text-gray-300 text-sm leading-relaxed mb-5">${story}</p>
+                <button onclick="closeModal()" class="btn-sheikah px-5 py-2 rounded-xl text-[#00e5ff] font-bold">Cerrar</button>
+            `;
+            document.getElementById('custom-modal').classList.remove('hidden');
+            document.getElementById('custom-modal').classList.add('flex');
+        }
+
+        function closeModal() {
+            document.getElementById('custom-modal').classList.add('hidden');
+            document.getElementById('custom-modal').classList.remove('flex');
+        }
+
+        // ==========================================
+        // 5. MINIJUEGO: TIRO AL BLANCO SHEIKAH
+        // ==========================================
+        function initTargetGame() {
+            const area = document.getElementById('minigame-area');
+            area.innerHTML = `
+                <div class="flex flex-wrap justify-between items-center mb-4 gap-3">
+                    <div>
+                        <h3 class="text-xl font-bold text-[#00e5ff]">¡Atrapa el Orbe Sheikah!</h3>
+                        <p class="text-xs text-gray-400">Haz clic o toca los orbes azules antes de que desaparezcan.</p>
+                    </div>
+                    <div class="flex gap-4 text-lg font-bold">
+                        <span class="text-[#d4af37]">Puntos: <span id="game-score">0</span></span>
+                        <span class="text-[#fb7185]">Tiempo: <span id="game-time">20</span>s</span>
+                    </div>
+                </div>
+                <div id="game-board" class="relative w-full h-72 bg-[#070b0f] rounded-xl border border-[#00e5ff]/40 overflow-hidden cursor-crosshair">
+                    <div id="start-overlay" class="absolute inset-0 flex items-center justify-center bg-black/70 z-10">
+                        <button onclick="startTargetGame()" class="btn-sheikah px-6 py-3 rounded-xl font-bold text-[#00e5ff] text-lg">
+                            <i class="fa-solid fa-play mr-2"></i> Iniciar Desafío
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function startTargetGame() {
+            let score = 0;
+            let timeLeft = 20;
+            const board = document.getElementById('game-board');
+            const overlay = document.getElementById('start-overlay');
+            if (overlay) overlay.remove();
+
+            function spawnOrb() {
+                if (timeLeft <= 0) return;
+                const orb = document.createElement('button');
+                const x = Math.random() * 85 + 5;
+                const y = Math.random() * 75 + 10;
+                orb.className = 'absolute w-10 h-10 rounded-full bg-[#00e5ff] shadow-[0_0_20px_#00e5ff] border-2 border-white flex items-center justify-center transition transform hover:scale-110';
+                orb.style.left = x + '%';
+                orb.style.top = y + '%';
+                orb.innerHTML = '<i class="fa-solid fa-eye text-[#070b0f]"></i>';
+                orb.onclick = () => {
+                    playSheikahSound(1046, "32n");
+                    score += 10;
+                    document.getElementById('game-score').textContent = score;
+                    orb.remove();
+                    spawnOrb();
+                };
+                board.innerHTML = '';
+                board.appendChild(orb);
+            }
+
+            spawnOrb();
+            gameInterval = setInterval(() => {
+                timeLeft--;
+                const timeEl = document.getElementById('game-time');
+                if (timeEl) timeEl.textContent = timeLeft;
+                if (timeLeft <= 0) {
+                    clearInterval(gameInterval);
+                    board.innerHTML = `
+                        <div class="absolute inset-0 flex flex-col items-center justify-center bg-black/80 text-center p-4">
+                            <h4 class="text-2xl font-bold text-[#d4af37] mb-2">¡Prueba Completada!</h4>
+                            <p class="text-gray-300 mb-4">Puntuación final: <strong class="text-[#00e5ff]">${score}</strong> puntos</p>
+                            <button onclick="initTargetGame(); startTargetGame();" class="btn-sheikah px-5 py-2 rounded-xl text-[#00e5ff] font-bold">Jugar de Nuevo</button>
+                        </div>
+                    `;
+                }
+            }, 1000);
+        }
+
+        // ==========================================
+        // 6. SIMULADOR DE COCINA Y QUIZ
+        // ==========================================
+        function initCookingSim() {
+            const area = document.getElementById('minigame-area');
+            area.innerHTML = `
+                <h3 class="text-xl font-bold text-[#4ade80] mb-3">Simulador de Cocina de Hyrule</h3>
+                <p class="text-sm text-gray-400 mb-4">Elige una combinación para cocinar en la cacerola:</p>
+                <div class="grid sm:grid-cols-3 gap-3 mb-4">
+                    <button onclick="cookDish('Brocheta Vivaz', 'Recupera todos tus corazones + 4 corazones amarillos.')" class="p-3 rounded-xl bg-[#070b0f] border border-[#4ade80]/40 hover:bg-[#4ade80]/10 text-left">
+                        <div class="font-bold text-white">🍄 Rábano Vivaz + Carne</div>
+                    </button>
+                    <button onclick="cookDish('Elixir Ignífugo', 'Te protege del calor extremo de la Montaña de la Muerte.')" class="p-3 rounded-xl bg-[#070b0f] border border-[#fb7185]/40 hover:bg-[#fb7185]/10 text-left">
+                        <div class="font-bold text-white">🦋 Mariposa Ignífuga + Cuerno</div>
+                    </button>
+                    <button onclick="cookDish('Plato Recio', 'Aumenta tu ataque cuerpo a cuerpo durante 4 minutos.')" class="p-3 rounded-xl bg-[#070b0f] border border-[#d4af37]/40 hover:bg-[#d4af37]/10 text-left">
+                        <div class="font-bold text-white">🍌 Plátano Recio + Manzana</div>
+                    </button>
+                </div>
+                <div id="cook-result" class="p-4 rounded-xl bg-[#070b0f] border border-gray-800 text-gray-300 text-sm">
+                    Selecciona una receta arriba para ver el resultado.
+                </div>
+            `;
+        }
+
+        function cookDish(name, effect) {
+            playSheikahSound(987, "16n");
+            document.getElementById('cook-result').innerHTML = `
+                <span class="text-[#4ade80] font-bold text-base">✨ ¡Has cocinado: ${name}!</span>
+                <p class="mt-1 text-gray-300">${effect}</p>
+            `;
+        }
+
+        function initQuiz() {
+            const area = document.getElementById('minigame-area');
+            area.innerHTML = `
+                <h3 class="text-xl font-bold text-[#d4af37] mb-3">Quiz del Héroe</h3>
+                <p class="text-gray-200 mb-4">¿Cuántos corazones necesitas como mínimo para extraer la Espada Maestra en el Bosque Kolog?</p>
+                <div class="flex flex-wrap gap-3">
+                    <button onclick="checkQuiz(false)" class="px-4 py-2 rounded-xl bg-[#070b0f] border border-gray-700 hover:border-[#d4af37]">10 Corazones</button>
+                    <button onclick="checkQuiz(true)" class="px-4 py-2 rounded-xl bg-[#070b0f] border border-gray-700 hover:border-[#d4af37]">13 Corazones</button>
+                    <button onclick="checkQuiz(false)" class="px-4 py-2 rounded-xl bg-[#070b0f] border border-gray-700 hover:border-[#d4af37]">15 Corazones</button>
+                </div>
+                <div id="quiz-feedback" class="mt-4 text-sm font-semibold"></div>
+            `;
+        }
+
+        function checkQuiz(correct) {
+            const fb = document.getElementById('quiz-feedback');
+            if (correct) {
+                playSheikahSound(1046, "8n");
+                fb.innerHTML = '<span class="text-[#4ade80]">¡Correcto! Necesitas 13 corazones rojos (no amarillos) para extraerla.</span>';
+            } else {
+                playSheikahSound(220, "8n");
+                fb.innerHTML = '<span class="text-[#fb7185]">Incorrecto. ¡Intenta de nuevo, héroe!</span>';
+            }
+        }
+
+        // Inicializar en la página principal
+        window.onload = () => render();
+    </script>
+</body>
+</html>
